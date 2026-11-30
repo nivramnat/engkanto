@@ -8,6 +8,7 @@ asset pack or plugin is added to the project.
 | Asset pack | Author | Source | License | Location in project |
 |---|---|---|---|---|
 | Stylized Nature MegaKit (free/standard version, 68 models) | Quaternius | https://quaternius.com | CC0 1.0 Universal (public domain): https://creativecommons.org/publicdomain/zero/1.0/ | `res://assets/models/nature/` (see `License_Standard.txt`) |
+| Ultimate Animated Character Pack (only `Knight_Male.gltf` kept, used as the player model; recoloured in-game) | Quaternius | https://quaternius.com | CC0 1.0 Universal (public domain): https://creativecommons.org/publicdomain/zero/1.0/ | `res://assets/models/characters/player/` (see `License.txt`) |
 
 ## Plugins and addons
 

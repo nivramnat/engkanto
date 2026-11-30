@@ -1,15 +1,113 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/player/glTF/Knight_Male.gltf" id="3"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
 radius = 0.4
 height = 1.8
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_1"]
-radius = 0.4
-height = 1.8
+[sub_resource type="StandardMaterial3D" id="Mat_undercloth"]
+resource_name = "Babaylan_Undercloth"
+albedo_color = Color(0.24, 0.14, 0.09, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_main"]
+resource_name = "Babaylan_Red"
+albedo_color = Color(0.58, 0.2, 0.12, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_dark"]
+resource_name = "Babaylan_Brown"
+albedo_color = Color(0.36, 0.22, 0.12, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_gold"]
+resource_name = "Babaylan_Gold"
+albedo_color = Color(0.85, 0.65, 0.25, 1)
+metallic = 0.7
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Mat_plume"]
+resource_name = "Babaylan_Crimson"
+albedo_color = Color(0.55, 0.08, 0.06, 1)
+roughness = 0.8
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_idle"]
+animation = &"Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_walk"]
+animation = &"Walk"
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_run"]
+animation = &"Run"
+
+[sub_resource type="AnimationNodeBlendSpace1D" id="Move_space"]
+blend_point_0/node = SubResource("Anim_idle")
+blend_point_0/pos = 0.0
+blend_point_1/node = SubResource("Anim_walk")
+blend_point_1/pos = 4.0
+blend_point_2/node = SubResource("Anim_run")
+blend_point_2/pos = 7.0
+min_space = 0.0
+max_space = 7.0
+value_label = "speed"
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_jump"]
+animation = &"Jump"
+use_custom_timeline = true
+timeline_length = 0.25
+stretch_time_scale = false
+start_offset = 0.17
+loop_mode = 0
+
+[sub_resource type="AnimationNodeAnimation" id="Anim_fall"]
+animation = &"Jump"
+use_custom_timeline = true
+timeline_length = 0.09
+stretch_time_scale = false
+start_offset = 0.42
+loop_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T_start_move"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T_move_jump"]
+xfade_time = 0.1
+advance_mode = 2
+advance_condition = &"jumped"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T_move_fall"]
+xfade_time = 0.2
+advance_mode = 2
+advance_condition = &"fell"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T_jump_fall"]
+xfade_time = 0.2
+advance_mode = 2
+advance_condition = &"falling"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T_jump_move"]
+xfade_time = 0.1
+advance_mode = 2
+advance_condition = &"landed"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="T_fall_move"]
+xfade_time = 0.15
+advance_mode = 2
+advance_condition = &"landed"
+
+[sub_resource type="AnimationNodeStateMachine" id="Locomotion"]
+states/Move/node = SubResource("Move_space")
+states/Move/position = Vector2(380, 100)
+states/Jump/node = SubResource("Anim_jump")
+states/Jump/position = Vector2(580, 0)
+states/Fall/node = SubResource("Anim_fall")
+states/Fall/position = Vector2(580, 200)
+states/Start/position = Vector2(180, 100)
+states/End/position = Vector2(800, 100)
+transitions = ["Start", "Move", SubResource("T_start_move"), "Move", "Jump", SubResource("T_move_jump"), "Move", "Fall", SubResource("T_move_fall"), "Jump", "Fall", SubResource("T_jump_fall"), "Jump", "Move", SubResource("T_jump_move"), "Fall", "Move", SubResource("T_fall_move")]
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("1")
@@ -18,9 +116,25 @@ script = ExtResource("1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_1")
 
-[node name="Mesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-mesh = SubResource("CapsuleMesh_1")
+[node name="Model" parent="." instance=ExtResource("3")]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0, 0)
+
+[node name="Body" parent="Model/CharacterArmature/Skeleton3D" index="0"]
+surface_material_override/0 = SubResource("Mat_undercloth")
+surface_material_override/1 = SubResource("Mat_main")
+surface_material_override/2 = SubResource("Mat_dark")
+surface_material_override/3 = SubResource("Mat_gold")
+surface_material_override/4 = SubResource("Mat_plume")
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+root_node = NodePath("../Model")
+tree_root = SubResource("Locomotion")
+anim_player = NodePath("../Model/AnimationPlayer")
+parameters/conditions/jumped = false
+parameters/conditions/fell = false
+parameters/conditions/falling = false
+parameters/conditions/landed = false
+parameters/Move/blend_position = 0.0
 
 [node name="CameraYaw" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
@@ -33,3 +147,5 @@ spring_length = 4.5
 current = true
 
 [node name="TouchControls" parent="." instance=ExtResource("2")]
+
+[editable path="Model"]

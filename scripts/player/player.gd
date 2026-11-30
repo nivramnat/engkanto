@@ -5,6 +5,9 @@ extends CharacterBody3D
 ## resolved relative to the camera yaw. The SpringArm3D camera orbits the
 ## player: right-mouse drag on PC, swipe on the right half of the screen on
 ## touch. On touch devices movement also comes from the on-screen joystick.
+## The visible model turns smoothly toward the movement direction and is
+## animated by an AnimationTree: an Idle/Walk/Run blend space driven by ground
+## speed, plus Jump and Fall states driven by the conditions set below.
 
 @export var walk_speed: float = 4.0
 @export var run_speed: float = 7.0
@@ -15,15 +18,19 @@ extends CharacterBody3D
 @export var touch_sensitivity: float = 0.004  ## radians of camera rotation per pixel of swipe
 @export var min_pitch_deg: float = -60.0
 @export var max_pitch_deg: float = 20.0
+@export var fall_anim_delay: float = 0.2      ## seconds off the floor (without jumping) before the fall pose plays
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var _joystick_input: Vector2 = Vector2.ZERO
 var _pending_swipe: Vector2 = Vector2.ZERO    ## touch rotation accumulated between physics frames
 var _jump_requested: bool = false             ## set by the on-screen jump button for one physics frame
+var _air_time: float = 0.0                    ## seconds since last on the floor (filters small terrain bumps)
+var _jumped: bool = false                     ## airborne because of a jump (not a ledge or bump); cleared on landing
 
 @onready var _camera_yaw: Node3D = $CameraYaw
 @onready var _spring_arm: SpringArm3D = $CameraYaw/SpringArm3D
-@onready var _mesh: Node3D = $Mesh
+@onready var _model: Node3D = $Model
+@onready var _anim_tree: AnimationTree = $AnimationTree
 
 
 func _ready() -> void:
@@ -95,6 +102,7 @@ func _physics_process(delta: float) -> void:
 	# Jump only from the floor; the button request lasts a single frame.
 	if (Input.is_action_just_pressed("jump") or _jump_requested) and on_floor:
 		velocity.y = jump_velocity
+		_jumped = true
 	_jump_requested = false
 
 	# Keyboard/gamepad plus the touch joystick, clamped to a unit length.
@@ -123,6 +131,22 @@ func _physics_process(delta: float) -> void:
 
 	if direction.length() > 0.001:
 		var target_yaw: float = atan2(direction.x, direction.z)
-		_mesh.rotation.y = lerp_angle(_mesh.rotation.y, target_yaw, turn_speed * delta)
+		_model.rotation.y = lerp_angle(_model.rotation.y, target_yaw, turn_speed * delta)
 
 	move_and_slide()
+	_update_animation(delta)
+
+
+## Feed the AnimationTree: horizontal speed drives the Idle/Walk/Run blend
+## space; airborne state picks Jump (rising), Fall (descending) or back to Move.
+func _update_animation(delta: float) -> void:
+	var grounded: bool = is_on_floor()
+	_air_time = 0.0 if grounded else _air_time + delta
+	if grounded and velocity.y <= 0.0:
+		_jumped = false
+	var ground_speed: float = Vector2(velocity.x, velocity.z).length()
+	_anim_tree.set("parameters/Move/blend_position", ground_speed)
+	_anim_tree.set("parameters/conditions/landed", grounded)
+	_anim_tree.set("parameters/conditions/jumped", _jumped and not grounded and velocity.y > 0.0)
+	_anim_tree.set("parameters/conditions/falling", not grounded and velocity.y <= 0.0)
+	_anim_tree.set("parameters/conditions/fell", not grounded and velocity.y < 0.0 and _air_time > fall_anim_delay)
