@@ -45,6 +45,11 @@ func setup(data: Creature) -> void:
 	_mesh.set_surface_override_material(0, material)
 
 
+## Where this creature spawned (its wander centre).
+func home_position() -> Vector3:
+	return _home
+
+
 func _physics_process(delta: float) -> void:
 	if _encounter_cooldown > 0.0:
 		_encounter_cooldown -= delta
