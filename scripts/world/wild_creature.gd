@@ -2,8 +2,8 @@ extends CharacterBody3D
 class_name WildCreature
 ## A visible wild engkanto in the overworld.
 ##
-## Placeholder capsule tinted by element type with a billboarded name label.
-## Wanders randomly around its spawn point, pausing between hops, and holds
+## Shows the creature's model (Creature.model_scene) with a billboarded name
+## label; collision and label height follow the model's size. Wanders randomly around its spawn point, pausing between hops, and holds
 ## still when the player comes close. Touching the player fires `touched`.
 
 signal touched(creature: Creature)
@@ -24,9 +24,12 @@ var _idle_timer: float = 0.0
 var _player: Node3D
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 
-@onready var _mesh: MeshInstance3D = $Mesh
+var _model: CreatureModel
+
+@onready var _body_shape: CollisionShape3D = $CollisionShape3D
 @onready var _label: Label3D = $NameLabel
 @onready var _touch_area: Area3D = $TouchArea
+@onready var _touch_shape: CollisionShape3D = $TouchArea/CollisionShape3D
 
 
 func _ready() -> void:
@@ -40,9 +43,27 @@ func setup(data: Creature) -> void:
 	_home = global_position
 	_target = global_position
 	_label.text = data.name
-	var material := StandardMaterial3D.new()
-	material.albedo_color = GameTypes.element_color(data.element_type)
-	_mesh.set_surface_override_material(0, material)
+	if data.model_scene == null:
+		push_warning("%s has no model_scene" % data.name)
+		return
+	_model = data.model_scene.instantiate() as CreatureModel
+	add_child(_model)
+	_fit_to_model(_model.height, _model.radius)
+
+
+## Size the body capsule, touch sphere and label to the model (a Kapre is ~6x
+## a Duwende's height). Shapes are made fresh so instances don't share them.
+func _fit_to_model(height: float, radius: float) -> void:
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = radius
+	capsule.height = maxf(height, radius * 2.0)
+	_body_shape.shape = capsule
+	_body_shape.position.y = capsule.height * 0.5
+	var touch := SphereShape3D.new()
+	touch.radius = maxf(1.0, radius + 0.8)
+	_touch_shape.shape = touch
+	_touch_shape.position.y = capsule.height * 0.5
+	_label.position.y = height + 0.35
 
 
 ## Where this creature spawned (its wander centre).
@@ -66,6 +87,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		move_and_slide()
+		_animate()
 		return
 
 	if _idle_timer > 0.0:
@@ -87,6 +109,12 @@ func _physics_process(delta: float) -> void:
 			rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), turn_speed * delta)
 
 	move_and_slide()
+	_animate()
+
+
+func _animate() -> void:
+	if _model != null:
+		_model.set_moving(Vector2(velocity.x, velocity.z).length() > 0.1)
 
 
 func _pick_target() -> void:

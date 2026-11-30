@@ -1,0 +1,49 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/battle/creature_stage.gd" id="1"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0, 0, 0, 0)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.72, 0.68, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="CylinderMesh" id="ShadowMesh"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.01
+radial_segments = 16
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="ShadowMat"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0, 0, 0, 0.35)
+
+[node name="CreatureStage" type="SubViewportContainer"]
+custom_minimum_size = Vector2(220, 220)
+stretch = true
+script = ExtResource("1")
+
+[node name="SubViewport" type="SubViewport" parent="."]
+own_world_3d = true
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(220, 220)
+render_target_update_mode = 4
+
+[node name="Camera3D" type="Camera3D" parent="SubViewport"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 4)
+environment = SubResource("Env")
+fov = 30.0
+
+[node name="Sun" type="DirectionalLight3D" parent="SubViewport"]
+rotation_degrees = Vector3(-40, 30, 0)
+light_energy = 1.1
+
+[node name="Shadow" type="MeshInstance3D" parent="SubViewport"]
+mesh = SubResource("ShadowMesh")
+surface_material_override/0 = SubResource("ShadowMat")
+
+[node name="Pivot" type="Node3D" parent="SubViewport"]

@@ -14,11 +14,11 @@ var _busy: bool = false
 @onready var _wild_name: Label = %WildName
 @onready var _wild_hp: ProgressBar = %WildHP
 @onready var _wild_hp_label: Label = %WildHPLabel
-@onready var _wild_token: ColorRect = %WildToken
+@onready var _wild_stage: CreatureStage = %WildStage
 @onready var _player_name: Label = %PlayerName
 @onready var _player_hp: ProgressBar = %PlayerHP
 @onready var _player_hp_label: Label = %PlayerHPLabel
-@onready var _player_token: ColorRect = %PlayerToken
+@onready var _player_stage: CreatureStage = %PlayerStage
 @onready var _message: Label = %Message
 @onready var _action_menu: Control = %ActionMenu
 @onready var _move_menu: Control = %MoveMenu
@@ -47,8 +47,8 @@ func _ready() -> void:
 func setup(p_player: CreatureInstance, p_wild: CreatureInstance) -> void:
 	player = p_player
 	wild = p_wild
-	_wild_token.color = GameTypes.element_color(wild.data.element_type)
-	_player_token.color = GameTypes.element_color(player.data.element_type)
+	_wild_stage.show_creature(wild.data)
+	_player_stage.show_creature(player.data)
 	_refresh()
 	_start()
 
@@ -198,12 +198,14 @@ func _run_round(player_move: Move) -> void:
 func _do_attack(attacker: CreatureInstance, defender: CreatureInstance, move: Move) -> void:
 	if move == null:
 		return
+	_stage_of(attacker).play_attack()
 	await _say("%s used %s!" % [attacker.display_name(), move.name])
 	if randi_range(1, 100) > move.accuracy:
 		await _say("%s's attack missed!" % attacker.display_name())
 		return
 	var mult: float = GameTypes.type_multiplier(move.element_type, defender.data.element_type)
 	defender.take_damage(_damage(attacker, defender, move, mult))
+	_stage_of(defender).play_hit()
 	_refresh()
 	if mult > 1.0:
 		await _say("It's super effective!")
@@ -211,6 +213,10 @@ func _do_attack(attacker: CreatureInstance, defender: CreatureInstance, move: Mo
 		await _say("It's not very effective...")
 	else:
 		await _pause()
+
+
+func _stage_of(creature: CreatureInstance) -> CreatureStage:
+	return _player_stage if creature == player else _wild_stage
 
 
 func _damage(attacker: CreatureInstance, defender: CreatureInstance, move: Move, mult: float) -> int:

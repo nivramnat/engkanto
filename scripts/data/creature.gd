@@ -18,5 +18,8 @@ extends Resource
 @export_range(1, 255) var catch_rate: int = 100  ## higher = easier to bind
 @export var spawn_time: GameTypes.SpawnTime = GameTypes.SpawnTime.BOTH
 
+@export_group("Visuals")
+@export var model_scene: PackedScene  ## a CreatureModel scene (res://scenes/creatures/), shown in the overworld and battle
+
 @export_group("Lore")
 @export_multiline var lore_text: String = ""
