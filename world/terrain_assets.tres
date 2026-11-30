@@ -1,0 +1,52 @@
+[gd_resource type="Terrain3DAssets" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/terrain/lowland_grass_albedo_height.png" id="1_fatay"]
+[ext_resource type="Texture2D" path="res://assets/textures/terrain/lowland_grass_normal_rough.png" id="2_ifo8h"]
+[ext_resource type="Texture2D" path="res://assets/textures/terrain/forest_floor_albedo_height.png" id="3_froj2"]
+[ext_resource type="Texture2D" path="res://assets/textures/terrain/forest_floor_normal_rough.png" id="4_daovf"]
+[ext_resource type="Texture2D" path="res://assets/textures/terrain/mystic_moss_albedo_height.png" id="5_pv6bb"]
+[ext_resource type="Texture2D" path="res://assets/textures/terrain/mystic_moss_normal_rough.png" id="6_6fcp7"]
+[ext_resource type="Texture2D" path="res://assets/textures/terrain/coast_sand_albedo_height.png" id="7_svi0k"]
+[ext_resource type="Texture2D" path="res://assets/textures/terrain/coast_sand_normal_rough.png" id="8_kib1q"]
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_c8n2w"]
+name = "lowland_grass"
+albedo_texture = ExtResource("1_fatay")
+normal_texture = ExtResource("2_ifo8h")
+normal_depth = 0.6
+uv_scale = 0.24
+detiling_rotation = 0.25
+detiling_shift = 0.35
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_th1ip"]
+name = "forest_floor"
+id = 1
+albedo_texture = ExtResource("3_froj2")
+normal_texture = ExtResource("4_daovf")
+normal_depth = 0.9
+uv_scale = 0.21
+detiling_rotation = 0.25
+detiling_shift = 0.35
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_satlr"]
+name = "mystic_moss"
+id = 2
+albedo_texture = ExtResource("5_pv6bb")
+normal_texture = ExtResource("6_6fcp7")
+normal_depth = 0.6
+uv_scale = 0.22
+detiling_rotation = 0.25
+detiling_shift = 0.35
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_7s1sx"]
+name = "coast_sand"
+id = 3
+albedo_texture = ExtResource("7_svi0k")
+normal_texture = ExtResource("8_kib1q")
+normal_depth = 0.8
+uv_scale = 0.15
+detiling_rotation = 0.25
+detiling_shift = 0.35
+
+[resource]
+texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_c8n2w"), SubResource("Terrain3DTextureAsset_th1ip"), SubResource("Terrain3DTextureAsset_satlr"), SubResource("Terrain3DTextureAsset_7s1sx")])

@@ -26,12 +26,6 @@ const NAMES: Array[String] = ["Baryo Lowlands", "Bundok Forest", "Mystic Woods",
 const BASE_HEIGHT: Array[float] = [3.0, 24.0, 11.0, -7.0]
 const HEIGHT_AMP: Array[float] = [2.5, 16.0, 8.0, 2.0]
 
-const GROUND_COLOR: Array[Color] = [
-	Color(0.45, 0.52, 0.27),   # rice/dirt green
-	Color(0.14, 0.26, 0.15),   # dark forest green
-	Color(0.30, 0.26, 0.38),   # purple-green
-	Color(0.80, 0.74, 0.55),   # sand
-]
 const FOG_COLOR: Array[Color] = [
 	Color(0.80, 0.85, 0.78),
 	Color(0.22, 0.30, 0.24),

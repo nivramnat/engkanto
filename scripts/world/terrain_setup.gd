@@ -1,8 +1,9 @@
 extends Node
 ## Configures a referenced Terrain3D node at runtime (kept separate so we don't
-## override the GDExtension's own _ready): gives it a white base texture so the
-## baked biome colour map shows, enables dynamic streaming collision + the
-## ocean, and makes it follow the player.
+## override the GDExtension's own _ready): enables dynamic streaming collision +
+## the ocean, and makes it follow the player. The ground textures and material
+## are saved resources assigned in the scene (res://world/terrain_assets.tres,
+## terrain_material.tres; rebuilt by res://tools/build_terrain_assets.gd).
 
 const DATA_DIR: String = "res://world/terrain_data"
 
@@ -21,19 +22,10 @@ func _configure() -> void:
 	if t.get_data_directory() == "":
 		t.set_data_directory(DATA_DIR)
 
-	if t.get_material() == null:
-		t.set_material(Terrain3DMaterial.new())
-
-	var assets: Terrain3DAssets = t.get_assets()
-	if assets == null:
-		assets = Terrain3DAssets.new()
-		t.set_assets(assets)
-	if assets.get_texture_count() == 0:
-		var tex := Terrain3DTextureAsset.new()
-		tex.id = 0
-		tex.name = "ground"
-		tex.albedo_color = Color.WHITE  # the biome colour map tints this
-		assets.set_texture_asset(0, tex)
+	# The texture list itself is emptied at runtime (free_editor_textures) once
+	# Terrain3D has packed it into GPU arrays, so check the packed array.
+	if t.get_assets() == null or not t.get_assets().get_albedo_array_rid().is_valid():
+		push_error("TerrainSetup: Terrain3D has no ground textures; the terrain will render as a checker. Assign res://world/terrain_assets.tres.")
 
 	t.set_collision_mode(Terrain3DCollision.DYNAMIC_GAME)
 	t.set_ocean_enabled(true)

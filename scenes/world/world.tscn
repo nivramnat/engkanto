@@ -12,6 +12,8 @@
 [ext_resource type="Resource" path="res://data/creatures/kapre.tres" id="10"]
 [ext_resource type="Resource" path="res://data/creatures/tiyanak.tres" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/world/albularyo_hut.tscn" id="12"]
+[ext_resource type="Terrain3DMaterial" path="res://world/terrain_material.tres" id="13"]
+[ext_resource type="Terrain3DAssets" path="res://world/terrain_assets.tres" id="14"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.3, 0.55, 0.85, 1)
@@ -36,6 +38,8 @@ fog_density = 0.005
 
 [node name="Terrain" type="Terrain3D" parent="."]
 data_directory = "res://world/terrain_data"
+material = ExtResource("13")
+assets = ExtResource("14")
 vertex_spacing = 2.0
 
 [node name="TerrainSetup" type="Node" parent="."]
