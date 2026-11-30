@@ -6,11 +6,10 @@
 [ext_resource type="PackedScene" path="res://scenes/world/props/balete_tree.tscn" id="4"]
 [ext_resource type="Script" path="res://scripts/world/biome_environment.gd" id="5"]
 [ext_resource type="Script" path="res://scripts/world/chunk_scatter.gd" id="6"]
-[ext_resource type="Script" path="res://scripts/world/spawn_zone.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/world/wild_spawner.gd" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/world/wild_creature.tscn" id="8"]
-[ext_resource type="Resource" path="res://data/creatures/duwende.tres" id="9"]
-[ext_resource type="Resource" path="res://data/creatures/kapre.tres" id="10"]
-[ext_resource type="Resource" path="res://data/creatures/tiyanak.tres" id="11"]
+[ext_resource type="Resource" path="res://data/spawn/spawn_config.tres" id="9"]
+[ext_resource type="Script" path="res://scripts/world/scatter_clearing.gd" id="15"]
 [ext_resource type="PackedScene" path="res://scenes/world/albularyo_hut.tscn" id="12"]
 [ext_resource type="Terrain3DMaterial" path="res://world/terrain_material.tres" id="13"]
 [ext_resource type="Terrain3DAssets" path="res://world/terrain_assets.tres" id="14"]
@@ -79,35 +78,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1024, 10, 470)
 
 [node name="HUD" parent="." instance=ExtResource("3")]
 
-[node name="SpawnLowlands" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1024, 3, 470)
+[node name="WildSpawner" type="Node3D" parent="."]
 script = ExtResource("7")
-creatures = Array[Creature]([ExtResource("9")])
+config = ExtResource("9")
 wild_creature_scene = ExtResource("8")
-max_alive = 5
-spawn_radius = 55.0
-spawn_interval = 2.0
-active_radius = 180.0
+
+[node name="ClearingBalete" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1024, 3, 470)
+script = ExtResource("15")
 clear_radius = 30.0
 
-[node name="SpawnForest" type="Node3D" parent="."]
+[node name="ClearingForest" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1024, 20, 1580)
-script = ExtResource("7")
-creatures = Array[Creature]([ExtResource("10")])
-wild_creature_scene = ExtResource("8")
-max_alive = 4
-spawn_radius = 55.0
-spawn_interval = 2.5
-active_radius = 180.0
+script = ExtResource("15")
 
-[node name="SpawnMystic" type="Node3D" parent="."]
+[node name="ClearingMystic" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1600, 16, 1024)
-script = ExtResource("7")
-creatures = Array[Creature]([ExtResource("11")])
-wild_creature_scene = ExtResource("8")
-max_alive = 4
-spawn_radius = 55.0
-spawn_interval = 2.5
-active_radius = 180.0
+script = ExtResource("15")
 
 [connection signal="player_in_range_changed" from="AlbularyoHut" to="HUD" method="set_hut_in_range"]

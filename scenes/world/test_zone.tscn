@@ -2,11 +2,9 @@
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1"]
 [ext_resource type="Script" path="res://scripts/world/test_zone.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/world/spawn_zone.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/world/wild_spawner.gd" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/world/wild_creature.tscn" id="4"]
-[ext_resource type="Resource" path="res://data/creatures/duwende.tres" id="5"]
-[ext_resource type="Resource" path="res://data/creatures/tiyanak.tres" id="6"]
-[ext_resource type="Resource" path="res://data/creatures/kapre.tres" id="7"]
+[ext_resource type="Resource" path="res://data/spawn/spawn_config.tres" id="5"]
 [ext_resource type="Script" path="res://scripts/world/scenery.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/world/multimesh_scatter.gd" id="9"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/tree_common.tscn" id="10"]
@@ -117,11 +115,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 10)
 
 [node name="HUD" parent="." instance=ExtResource("20")]
 
-[node name="SpawnZone" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+[node name="WildSpawner" type="Node3D" parent="."]
 script = ExtResource("3")
-creatures = Array[Creature]([ExtResource("5"), ExtResource("6"), ExtResource("7")])
+config = ExtResource("5")
 wild_creature_scene = ExtResource("4")
-max_alive = 5
-spawn_radius = 12.0
-spawn_interval = 1.5

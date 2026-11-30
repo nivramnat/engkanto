@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="SpawnConfig" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/spawn_config.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry.gd" id="2"]
+[ext_resource type="Resource" path="res://data/creatures/duwende.tres" id="3"]
+[ext_resource type="Resource" path="res://data/creatures/tiyanak.tres" id="4"]
+[ext_resource type="Resource" path="res://data/creatures/kapre.tres" id="5"]
+
+[sub_resource type="Resource" id="duwende"]
+script = ExtResource("2")
+creature = ExtResource("3")
+rarity = 0
+biomes = 15
+home_biomes = 1
+
+[sub_resource type="Resource" id="tiyanak"]
+script = ExtResource("2")
+creature = ExtResource("4")
+rarity = 1
+biomes = 15
+home_biomes = 4
+
+[sub_resource type="Resource" id="kapre"]
+script = ExtResource("2")
+creature = ExtResource("5")
+rarity = 2
+biomes = 15
+home_biomes = 2
+
+[resource]
+script = ExtResource("1")
+ring_min = 15.0
+ring_max = 40.0
+despawn_distance = 60.0
+respawn_delay = 3.0
+fill_interval = 0.5
+max_lowlands = 5
+max_forest = 5
+max_mystic = 5
+max_coast = 4
+max_total = 9
+common_weight = 60.0
+uncommon_weight = 25.0
+rare_weight = 10.0
+home_bonus = 3.0
+table = Array[SpawnEntry]([SubResource("duwende"), SubResource("tiyanak"), SubResource("kapre")])

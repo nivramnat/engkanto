@@ -66,6 +66,11 @@ func _fit_to_model(height: float, radius: float) -> void:
 	_label.position.y = height + 0.35
 
 
+## True while a battle against this creature is open (spawners leave it be).
+func in_battle() -> bool:
+	return _battle_wild != null
+
+
 ## Where this creature spawned (its wander centre).
 func home_position() -> Vector3:
 	return _home

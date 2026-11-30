@@ -43,6 +43,10 @@ func _encounter(scenario: String) -> void:
 	if wild_node == null:
 		_fail("no wild creature spawned")
 		return
+	var body := player as CharacterBody3D
+	if body != null:  # still settling onto the terrain would read as "moved"
+		await _wait_until(func() -> bool: return body.is_on_floor(), 10.0)
+		await _frames(10)
 	var others: Array[WildCreature] = _wilds().filter(func(w: WildCreature) -> bool: return w != wild_node)
 	var player_pos: Vector3 = player.global_position
 	var party_before: int = _gs().party.size()
@@ -100,7 +104,9 @@ func _encounter(scenario: String) -> void:
 			if _gs().is_in_battle():
 				_fail("creature re-triggered a battle immediately after running")
 				return
-			await _frames(180)  # let the cooldown expire before the next scenario
+			# Let the cooldown expire before the next scenario. Wait real time, not
+			# frames: headless frames can outrun the physics clock the cooldown uses.
+			await get_tree().create_timer(WildCreature.ENCOUNTER_COOLDOWN + 0.5).timeout
 	elif is_instance_valid(wild_node):
 		_fail("defeated/caught creature is still in the world")
 	for o in others:
