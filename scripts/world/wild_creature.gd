@@ -16,6 +16,8 @@ signal touched(creature: Creature)
 const ENCOUNTER_COOLDOWN: float = 2.0  ## seconds after a run/loss before it can trigger again
 
 var creature_data: Creature
+var level: int = 3  ## rolled by the spawner from the biome's level range
+var rarity: SpawnEntry.Rarity = SpawnEntry.Rarity.COMMON
 var _battle_wild: CreatureInstance  ## set while a battle against this creature is open
 var _encounter_cooldown: float = 0.0
 var _home: Vector3
@@ -36,13 +38,16 @@ func _ready() -> void:
 	_touch_area.body_entered.connect(_on_body_entered)
 
 
-## Assign the creature this instance represents. Call right after adding the
-## node to the tree and positioning it.
-func setup(data: Creature) -> void:
+## Assign the creature this instance represents, its level and spawn rarity
+## (which scales the XP it gives). Call right after adding the node to the
+## tree and positioning it.
+func setup(data: Creature, p_level: int = 3, p_rarity: SpawnEntry.Rarity = SpawnEntry.Rarity.COMMON) -> void:
 	creature_data = data
+	level = p_level
+	rarity = p_rarity
 	_home = global_position
 	_target = global_position
-	_label.text = data.name
+	_label.text = "%s  Lv %d" % [data.name, level]
 	if data.model_scene == null:
 		push_warning("%s has no model_scene" % data.name)
 		return
@@ -139,7 +144,8 @@ func _on_body_entered(body: Node) -> void:
 		return
 	if _battle_wild != null or _encounter_cooldown > 0.0:
 		return
-	var wild := CreatureInstance.create(creature_data, randi_range(3, 6))
+	var wild := CreatureInstance.create(creature_data, level)
+	wild.rarity = rarity
 	if not GameState.start_battle(wild):
 		return
 	print("Encountered wild %s!" % creature_data.name)

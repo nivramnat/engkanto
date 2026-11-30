@@ -10,10 +10,14 @@ extends Node
 ## the format changes. Missing fields fall back to defaults.
 ##
 ## Autosaves whenever a battle ends (win, lose, run or successful bind).
+##
+## Versions:
+##   1  party/storage creatures saved as resource, level, current_hp
+##   2  + per-creature xp, rolled stats and known moves (XP and leveling)
 
 signal saved(ok: bool)
 
-const SAVE_VERSION: int = 1
+const SAVE_VERSION: int = 2
 const DEFAULT_PATH: String = "user://save_game.json"
 
 var save_path: String = DEFAULT_PATH  ## overridable so tests never touch the real save
@@ -148,11 +152,41 @@ func _migrate(data: Dictionary, from_version: int) -> Dictionary:
 	var v: int = from_version
 	while v < SAVE_VERSION:
 		match v:
-			# 1: data = upgraded_v1_to_v2(data)
+			1:
+				data = _v1_to_v2(data)
 			_:
 				pass
 		v += 1
 	data["version"] = SAVE_VERSION
+	return data
+
+
+## v1 -> v2: creatures gain xp, stats and moves. Stats use the v1 formula
+## (base + per-level bonus) so old creatures keep exactly the numbers they had;
+## XP starts at the beginning of their level; moves are the species' starting
+## moves plus whatever they'd have learned by their level.
+func _v1_to_v2(data: Dictionary) -> Dictionary:
+	var game: Variant = data.get("game")
+	if not game is Dictionary:
+		return data
+	var cfg: XpConfig = XpConfig.get_default()
+	for key: String in ["party", "storage"]:
+		var list: Variant = game.get(key)
+		if not list is Array:
+			continue
+		for c: Variant in list:
+			if not c is Dictionary:
+				continue
+			var path: String = str(c.get("resource", ""))
+			var res: Creature = load(path) as Creature if ResourceLoader.exists(path) else null
+			if res == null:
+				continue  # from_dict() skips it with a warning
+			var level: int = clampi(int(c.get("level", 1)), 1, cfg.max_level)
+			c["stats"] = {"hp": res.hp + level * 3, "attack": res.attack + level * 2,
+				"defense": res.defense + level * 2, "speed": res.speed + level}
+			c["xp"] = cfg.total_xp_for(level)
+			c["moves"] = CreatureInstance.default_moves(res, level).map(
+				func(m: Move) -> String: return m.resource_path)
 	return data
 
 

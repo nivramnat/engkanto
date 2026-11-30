@@ -6,7 +6,7 @@ class_name WildSpawner
 ## player where the camera can't see them: outside the view, or inside it but
 ## hidden behind a tree or hill, favouring the way the player is heading so
 ## they step out of cover instead of popping in. The biome at the spawn point
-## picks the creature from the config's weighted table; the biome the player
+## picks the creature from the config's weighted table and its level range; the biome the player
 ## stands in sets how many may be alive within the ring. Creatures
 ## beyond despawn_distance are removed, as are ones the time of day no longer
 ## allows. After any creature leaves (caught, defeated, despawned) the next
@@ -88,14 +88,15 @@ func _try_spawn(player: Node3D) -> bool:
 	var point: Variant = _find_spawn_point(player)
 	if point == null:
 		return false  # no free ground this tick; try again next frame
-	var data: Creature = config.pick(BiomeMap.dominant(point.x, point.z))
-	if data == null:
+	var biome: int = BiomeMap.dominant(point.x, point.z)
+	var entry: SpawnEntry = config.pick(biome)
+	if entry == null:
 		return false
 	var wild: WildCreature = wild_creature_scene.instantiate()
 	add_child(wild)
 	wild.global_position = point
 	wild.rotation.y = randf() * TAU
-	wild.setup(data)
+	wild.setup(entry.creature, config.roll_level(biome), entry.rarity)
 	_alive.append(wild)
 	creature_spawned.emit(wild)
 	return true

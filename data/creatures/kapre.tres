@@ -1,9 +1,28 @@
-[gd_resource type="Resource" script_class="Creature" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="Creature" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/creature.gd" id="1"]
 [ext_resource type="Resource" path="res://data/moves/tabako_smoke.tres" id="2"]
 [ext_resource type="Resource" path="res://data/moves/branch_slam.tres" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/creatures/kapre.tscn" id="4"]
+[ext_resource type="Script" path="res://scripts/data/learnable_move.gd" id="lm"]
+[ext_resource type="Resource" path="res://data/moves/ember_puff.tres" id="m_ember_puff"]
+[ext_resource type="Resource" path="res://data/moves/stone_toss.tres" id="m_stone_toss"]
+[ext_resource type="Resource" path="res://data/moves/earthen_fist.tres" id="m_earthen_fist"]
+
+[sub_resource type="Resource" id="lm_ember_puff"]
+script = ExtResource("lm")
+move = ExtResource("m_ember_puff")
+level = 9
+
+[sub_resource type="Resource" id="lm_stone_toss"]
+script = ExtResource("lm")
+move = ExtResource("m_stone_toss")
+level = 12
+
+[sub_resource type="Resource" id="lm_earthen_fist"]
+script = ExtResource("lm")
+move = ExtResource("m_earthen_fist")
+level = 16
 
 [resource]
 script = ExtResource("1")
@@ -15,6 +34,7 @@ attack = 72
 defense = 68
 speed = 30
 moves = Array[Move]([ExtResource("2"), ExtResource("3")])
+learnable_moves = Array[LearnableMove]([SubResource("lm_ember_puff"), SubResource("lm_stone_toss"), SubResource("lm_earthen_fist")])
 catch_rate = 45
 spawn_time = 2
 model_scene = ExtResource("4")

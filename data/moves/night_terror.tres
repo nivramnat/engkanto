@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Move" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/move.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+name = "Night Terror"
+element_type = 5
+power = 75
+accuracy = 85
+description = "Becomes the foe's worst fear in the dark of the forest."

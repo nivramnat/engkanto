@@ -1,9 +1,28 @@
-[gd_resource type="Resource" script_class="Creature" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="Creature" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/creature.gd" id="1"]
 [ext_resource type="Resource" path="res://data/moves/phantom_cry.tres" id="2"]
 [ext_resource type="Resource" path="res://data/moves/ambush_bite.tres" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/creatures/tiyanak.tscn" id="4"]
+[ext_resource type="Script" path="res://scripts/data/learnable_move.gd" id="lm"]
+[ext_resource type="Resource" path="res://data/moves/wailing_gust.tres" id="m_wailing_gust"]
+[ext_resource type="Resource" path="res://data/moves/hex_mutter.tres" id="m_hex_mutter"]
+[ext_resource type="Resource" path="res://data/moves/night_terror.tres" id="m_night_terror"]
+
+[sub_resource type="Resource" id="lm_wailing_gust"]
+script = ExtResource("lm")
+move = ExtResource("m_wailing_gust")
+level = 8
+
+[sub_resource type="Resource" id="lm_hex_mutter"]
+script = ExtResource("lm")
+move = ExtResource("m_hex_mutter")
+level = 11
+
+[sub_resource type="Resource" id="lm_night_terror"]
+script = ExtResource("lm")
+move = ExtResource("m_night_terror")
+level = 15
 
 [resource]
 script = ExtResource("1")
@@ -15,6 +34,7 @@ attack = 62
 defense = 35
 speed = 72
 moves = Array[Move]([ExtResource("2"), ExtResource("3")])
+learnable_moves = Array[LearnableMove]([SubResource("lm_wailing_gust"), SubResource("lm_hex_mutter"), SubResource("lm_night_terror")])
 catch_rate = 90
 spawn_time = 1
 model_scene = ExtResource("4")

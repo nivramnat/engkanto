@@ -1,7 +1,24 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/battle/battle.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/battle/creature_stage.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/battle/level_up_popup.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/battle/move_learn_panel.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/battle/bind_amulet.tscn" id="5"]
+
+[sub_resource type="StyleBoxFlat" id="XPBg"]
+bg_color = Color(0, 0, 0, 0.45)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="XPFill"]
+bg_color = Color(0.35, 0.65, 0.95, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [node name="Battle" type="CanvasLayer"]
 layer = 2
@@ -112,6 +129,27 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "0 / 0"
 
+[node name="XPRow" type="HBoxContainer" parent="Root/Margin/VBox/PlayerRow/PlayerInfo/PlayerBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="XPTag" type="Label" parent="Root/Margin/VBox/PlayerRow/PlayerInfo/PlayerBox/XPRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.78, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "XP"
+
+[node name="PlayerXP" type="ProgressBar" parent="Root/Margin/VBox/PlayerRow/PlayerInfo/PlayerBox/XPRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("XPBg")
+theme_override_styles/fill = SubResource("XPFill")
+max_value = 1.0
+show_percentage = false
+
 [node name="Message" type="Label" parent="Root/Margin/VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
@@ -215,16 +253,14 @@ size_flags_vertical = 3
 theme_override_font_sizes/font_size = 30
 text = "Back"
 
-[node name="Amulet" type="ColorRect" parent="Root"]
+[node name="Amulet" parent="Root" instance=ExtResource("5")]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -60.0
-offset_top = -60.0
-offset_right = 60.0
-offset_bottom = 60.0
-color = Color(0.95, 0.8, 0.3, 1)
+
+[node name="LevelUpPopup" parent="Root" instance=ExtResource("3")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="MoveLearnPanel" parent="Root" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 1

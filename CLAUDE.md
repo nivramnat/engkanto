@@ -21,13 +21,15 @@ Defined in project.godot; aim for both PC and touch bindings per the coding rule
 ## Save System
 - SaveManager writes JSON to user://save_game.json (atomic .tmp swap). Autosaves on every battle end (incl. bind); manual Save in the pause menu
 - Bump `SaveManager.SAVE_VERSION` and add a `_migrate()` step whenever the save format changes; never break old saves
-- Each class owns its data: `to_dict()` / `from_dict()` on GameState, TimeOfDay, CreatureInstance (creatures saved by .tres path)
+- Each class owns its data: `to_dict()` / `from_dict()` on GameState, TimeOfDay, CreatureInstance (creatures and moves saved by .tres path)
+- Version 2 (current) adds per-creature xp, rolled stats and known moves; `_v1_to_v2()` rebuilds them for old saves
 
 ## Tests
 Run each and check for `RESULT: PASS` (they use their own save files, never the real one):
 - `godot_console --path . res://tests/battle_flow_test.tscn` — win / run / bind return to the overworld
 - `godot_console --path . res://tests/save_load_test.tscn -- --phase=save`, then `-- --phase=load` — save, quit, Continue, edge cases
 - `godot_console --path . res://tests/hut_test.tscn -- --phase=save`, then `-- --phase=load` — hut prompt, moving both ways (Move button + mouse drag), last-creature/full-party blocks, Heal All, autosave on close
+- `godot_console --path . res://tests/xp_test.tscn -- --phase=save`, then `-- --phase=load` — XP curve/rewards, biome wild levels, level-up popup, learning into a free slot, replace/skip at 4 moves, bind XP, v2 save round-trip, v1 migration
 
 ## Core Loop
 Explore region > encounter creature > weaken or appease > bind > train > unlock next area
@@ -71,3 +73,4 @@ Explore region > encounter creature > weaken or appease > bind > train > unlock 
 - [x] Steps 2–6: player, Terrain3D open world (4 biomes), day/night spawning, encounters, battle, binding
 - [x] Step 7: party (6 max) + Albularyo's Hut (Baryo Lowlands, near the balete): move party/storage, Heal All, autosave on close
 - [x] Step 8: Save/load (title screen, pause menu, autosave, versioned JSON)
+- [x] XP and leveling: tunables in `data/progression/xp_config.tres` (medium n^3 curve, rewards by level x rarity, bind = half); per-creature stats grow from base stats with variation; `learnable_moves` on Creature with a forget-a-move panel; wild levels by biome in `data/spawn/spawn_config.tres`; XP bars in battle and on the party screen

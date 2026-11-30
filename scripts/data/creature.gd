@@ -14,7 +14,10 @@ extends Resource
 @export var speed: int = 1
 
 @export_group("Gameplay")
-@export var moves: Array[Move] = []
+@export var moves: Array[Move] = []  ## known from level 1
+## Moves picked up on leveling. Each creature knows at most 4; past that the
+## player chooses one to forget (or skips the new move).
+@export var learnable_moves: Array[LearnableMove] = []
 @export_range(1, 255) var catch_rate: int = 100  ## higher = easier to bind
 @export var spawn_time: GameTypes.SpawnTime = GameTypes.SpawnTime.BOTH
 

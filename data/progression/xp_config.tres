@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="XpConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/xp_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+max_level = 50
+curve_scale = 1.0
+curve_exponent = 3.0
+base_xp = 50.0
+level_divisor = 5.0
+common_multiplier = 1.0
+uncommon_multiplier = 1.5
+rare_multiplier = 2.5
+catch_factor = 0.5
+hp_growth = 0.06
+attack_growth = 0.05
+defense_growth = 0.05
+speed_growth = 0.03
+growth_variation = 0.2
+heal_fraction = 0.1
