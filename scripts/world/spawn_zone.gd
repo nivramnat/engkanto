@@ -21,6 +21,7 @@ class_name SpawnZone
 @export var max_player_distance: float = 56.0  ## keep inside Terrain3D's collision radius (64 m)
 @export var spawn_attempts: int = 8            ## random points tried per spawn tick
 @export var fall_limit: float = 20.0           ## free a creature that drops this far below its spawn point
+@export var clear_radius: float = 18.0         ## scenery keeps this open area around the zone centre
 
 const RAY_HEIGHT: float = 200.0
 const GROUND_MASK: int = 1
@@ -30,6 +31,7 @@ var _timer: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group("scatter_clear")
 	TimeOfDay.phase_changed.connect(_on_phase_changed)
 
 
@@ -111,8 +113,12 @@ func _find_spawn_point(player: Node3D) -> Variant:
 		if player is CollisionObject3D:
 			query.exclude = [(player as CollisionObject3D).get_rid()]
 		var hit: Dictionary = space.intersect_ray(query)
-		if not hit.is_empty():
-			return hit["position"] + Vector3(0.0, 0.1, 0.0)
+		if hit.is_empty():
+			continue
+		var collider: Object = hit["collider"]
+		if collider is Node and (collider as Node).is_in_group("scatter_obstacle"):
+			continue  # landed on a tree trunk, not the ground
+		return hit["position"] + Vector3(0.0, 0.1, 0.0)
 	return null
 
 

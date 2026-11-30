@@ -10,7 +10,7 @@ extends StaticBody3D
 signal player_in_range_changed(in_range: bool)
 
 @export var terrain_path: NodePath
-@export var clear_radius: float = 8.0  ## no scattered trees within this distance
+@export var clear_radius: float = 14.0  ## open yard: no scattered trees within this distance
 
 var _player_in_range: bool = false
 

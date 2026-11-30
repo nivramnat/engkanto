@@ -53,6 +53,8 @@ environment = SubResource("Env")
 transform = Transform3D(1, 0, 0, 0, 0.707107, -0.707107, 0, 0.707107, 0.707107, 0, 40, 0)
 light_energy = 1.0
 shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 70.0
 
 [node name="BiomeEnvironment" type="Node" parent="."]
 script = ExtResource("5")
@@ -86,6 +88,7 @@ max_alive = 5
 spawn_radius = 55.0
 spawn_interval = 2.0
 active_radius = 180.0
+clear_radius = 30.0
 
 [node name="SpawnForest" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1024, 20, 1580)
